@@ -1,0 +1,83 @@
+services:
+  mongo:
+    image: mongo:7
+    restart: unless-stopped
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo_data:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--eval", "db.adminCommand('ping')"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    ports:
+      - "6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  api-1:
+    build:
+      context: ./server
+    environment:
+      PORT: 4000
+      INSTANCE_ID: api-1
+      MONGO_URI: mongodb://mongo:27017/krikbuzz
+      REDIS_URL: redis://redis:6379
+      ENABLE_SIMULATOR: "true"
+      SIMULATOR_INTERVAL_MS: "2500"
+      DEMO_OVERS_PER_INNINGS: "6"
+      JWT_SECRET: ${JWT_SECRET:-krikbuzz-docker-secret-key}
+      ADMIN_EMAIL: ${ADMIN_EMAIL:-admin@krikbuzz.live}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-Admin@123}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      GROQ_API_KEY: ${GROQ_API_KEY:-}
+      OPENROUTER_API_KEY: ${OPENROUTER_API_KEY:-}
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+    depends_on:
+      mongo:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+  api-2:
+    build:
+      context: ./server
+    environment:
+      PORT: 4000
+      INSTANCE_ID: api-2
+      MONGO_URI: mongodb://mongo:27017/krikbuzz
+      REDIS_URL: redis://redis:6379
+      ENABLE_SIMULATOR: "false"
+      DEMO_OVERS_PER_INNINGS: "6"
+      JWT_SECRET: ${JWT_SECRET:-krikbuzz-docker-secret-key}
+      ADMIN_EMAIL: ${ADMIN_EMAIL:-admin@krikbuzz.live}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-Admin@123}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      GROQ_API_KEY: ${GROQ_API_KEY:-}
+      OPENROUTER_API_KEY: ${OPENROUTER_API_KEY:-}
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+    depends_on:
+      mongo:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+  web:
+    build:
+      context: ./client
+    ports:
+      - "8080:80"
+    depends_on:
+      - api-1
+      - api-2
+
+volumes:
+  mongo_data:

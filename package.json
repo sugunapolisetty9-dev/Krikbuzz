@@ -1,0 +1,17 @@
+{
+  "name": "krikbuzz-live",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Krikbuzz Live - Real-time cricket match centre with WebSockets, Redis pub/sub, predictions, moderated fan chat, and grounded AI",
+  "scripts": {
+    "install:all": "npm --prefix server install && npm --prefix client install",
+    "dev:server": "npm --prefix server run dev",
+    "dev:client": "npm --prefix client run dev",
+    "build:client": "npm --prefix client run build",
+    "start": "npm --prefix server run start",
+    "start:cluster": "node scripts/start-cluster.js",
+    "seed": "npm --prefix server run seed",
+    "test": "node --test tests/api.test.js tests/realtime.test.js tests/cluster.test.js"
+  }
+}
