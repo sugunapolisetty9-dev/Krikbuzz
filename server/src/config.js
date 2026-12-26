@@ -9,7 +9,6 @@ dotenv.config({ path: path.resolve(__dirname, '../.env') });
 export const config = {
   port: Number(process.env.PORT || 4000),
   instanceId: process.env.INSTANCE_ID || `api-${process.pid}`,
-  corsOrigin: process.env.CORS_ORIGIN || '*',
   mongoUri: process.env.MONGO_URI || 'mongodb://127.0.0.1:27017/krikbuzz',
   redisUrl: process.env.REDIS_URL || '',
   jwtSecret: process.env.JWT_SECRET || 'krikbuzz-dev-secret-change-me',
