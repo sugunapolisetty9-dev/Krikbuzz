@@ -3,7 +3,6 @@ import http from 'http';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import express from 'express';
-import cors from 'cors';
 import { config } from './config.js';
 import authRoutes from './routes/auth.js';
 import matchRoutes from './routes/matches.js';
@@ -16,12 +15,7 @@ const CLIENT_DIST = path.resolve(__dirname, '../../client/dist');
 export function createApp() {
   const app = express();
 
-  app.use(
-    cors({
-      origin: config.corsOrigin === '*' ? true : config.corsOrigin.split(',').map((s) => s.trim()),
-      credentials: true,
-    })
-  );
+  
   app.use(express.json({ limit: '256kb' }));
 
   app.get('/api/health', (_req, res) => {

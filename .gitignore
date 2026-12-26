@@ -7,3 +7,4 @@ client/dist/
 *.zip
 *.pdf
 !docs/
+.env.example
